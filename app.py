@@ -1,4 +1,12 @@
 import streamlit as st
+st.warning(
+    "**Disclaimer:** This application is developed "
+    "for educational purposes only. It is not a medical "
+    "diagnostic tool and should not be used to make "
+    "medical decisions. Always consult a qualified "
+    "healthcare professional for medical advice.",
+    icon="⚠️"
+)
 import pandas as pd
 import joblib
 
