@@ -2,7 +2,6 @@ import streamlit as st
 import pandas as pd
 import joblib
 
-# Medical disclaimer
 st.warning(
     "**Disclaimer:** This application is developed "
     "for educational purposes only. It is not a medical "
@@ -12,7 +11,6 @@ st.warning(
     icon="⚠️"
 )
 
-# Load trained model and preprocessing files
 model = joblib.load("heart_disease_model (2).pkl")
 scaler = joblib.load("scaler (1).pkl")
 expected_columns = joblib.load("columns (1).pkl")
@@ -20,7 +18,6 @@ expected_columns = joblib.load("columns (1).pkl")
 st.title("Heart Disease Prediction")
 st.markdown("Provide the following details")
 
-# Input fields
 age = st.slider("Age", 18, 100, 40)
 
 chest_pain = st.selectbox(
@@ -59,7 +56,6 @@ ST_Slope = st.selectbox(
     "ST Slope", ["Up", "Flat", "Down"]
 )
 
-# Prediction button
 if st.button("Predict"):
 
     raw_input = {
@@ -76,24 +72,18 @@ if st.button("Predict"):
         "ST_Slope_" + ST_Slope: 1
     }
 
-    # Convert input into DataFrame
     input_df = pd.DataFrame([raw_input])
 
-    # Add missing columns
     for col in expected_columns:
         if col not in input_df.columns:
             input_df[col] = 0
 
-    # Arrange columns in correct order
     input_df = input_df[expected_columns]
 
-    # Scale input data
     scaled_input = scaler.transform(input_df)
 
-    # Generate prediction
     prediction = model.predict(scaled_input)[0]
 
-    # Calculate probability
     probabilities = model.predict_proba(scaled_input)[0]
 
     high_risk_index = list(model.classes_).index(1)
@@ -101,7 +91,6 @@ if st.button("Predict"):
         probabilities[high_risk_index] * 100
     )
 
-    # Display results
     st.subheader("Prediction Result")
 
     st.metric(
