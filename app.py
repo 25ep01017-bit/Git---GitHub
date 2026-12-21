@@ -1,4 +1,9 @@
+
 import streamlit as st
+import pandas as pd
+import joblib
+
+# Medical disclaimer
 st.warning(
     "**Disclaimer:** This application is developed "
     "for educational purposes only. It is not a medical "
@@ -7,19 +12,16 @@ st.warning(
     "healthcare professional for medical advice.",
     icon="⚠️"
 )
-import pandas as pd
-import joblib
 
-
+# Load trained model and preprocessing files
 model = joblib.load("heart_disease_model (2).pkl")
 scaler = joblib.load("scaler (1).pkl")
 expected_columns = joblib.load("columns (1).pkl")
 
-
 st.title("Heart Disease Prediction")
 st.markdown("Provide the following details")
 
-
+# Input fields
 age = st.slider("Age", 18, 100, 40)
 
 chest_pain = st.selectbox(
@@ -50,13 +52,15 @@ ExerciseAngina = st.selectbox(
     "Exercise-Induced Angina", ["Y", "N"]
 )
 
-Oldpeak = st.slider("Oldpeak (ST Depression)", 0.0, 6.0, 1.0)
+Oldpeak = st.slider(
+    "Oldpeak (ST Depression)", 0.0, 6.0, 1.0
+)
 
 ST_Slope = st.selectbox(
     "ST Slope", ["Up", "Flat", "Down"]
 )
 
-
+# Prediction button
 if st.button("Predict"):
 
     raw_input = {
@@ -73,36 +77,40 @@ if st.button("Predict"):
         "ST_Slope_" + ST_Slope: 1
     }
 
-    
+    # Convert input into DataFrame
     input_df = pd.DataFrame([raw_input])
 
-    
+    # Add missing columns
     for col in expected_columns:
         if col not in input_df.columns:
             input_df[col] = 0
 
-    
+    # Arrange columns in correct order
     input_df = input_df[expected_columns]
 
-    
+    # Scale input data
     scaled_input = scaler.transform(input_df)
-   
-   
-prediction = model.predict(scaled_input)[0]
 
-probabilities = model.predict_proba(scaled_input)[0]
+    # Generate prediction
+    prediction = model.predict(scaled_input)[0]
 
-high_risk_index = list(model.classes_).index(1)
-high_risk_probability = probabilities[high_risk_index] * 100
+    # Calculate probability
+    probabilities = model.predict_proba(scaled_input)[0]
 
-st.subheader("Prediction Result")
+    high_risk_index = list(model.classes_).index(1)
+    high_risk_probability = (
+        probabilities[high_risk_index] * 100
+    )
 
-st.metric(
-    "Estimated High-Risk Probability",
-    f"{high_risk_probability:.2f}%"
-)
+    # Display results
+    st.subheader("Prediction Result")
 
-if prediction == 1:
-    st.error("🔴 High Risk of Heart Disease")
-else:
-    st.success("🟢 Low Risk of Heart Disease")
+    st.metric(
+        "Estimated High-Risk Probability",
+        f"{high_risk_probability:.2f}%"
+    )
+
+    if prediction == 1:
+        st.error("🔴 High Risk of Heart Disease")
+    else:
+        st.success("🟢 Low Risk of Heart Disease")
