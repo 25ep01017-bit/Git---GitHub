@@ -86,20 +86,21 @@ if st.button("Predict"):
 
     
     scaled_input = scaler.transform(input_df)
+   
+   
+prediction = model.predict(scaled_input)[0]
 
-    
-    prediction = model.predict(scaled_input)[0]
+probabilities = model.predict_proba(scaled_input)[0]
 
-    probabilities = model.predict_proba(scaled_input)[0]
-    high_risk_index = list(model.classes_).index(1)
-    high_risk_probability = probabilities[high_risk_index] * 100
+high_risk_index = list(model.classes_).index(1)
+high_risk_probability = probabilities[high_risk_index] * 100
 
-    st.subheader("Prediction Result")
+st.subheader("Prediction Result")
 
-    st.metric(
-       "Estimated High-Risk Probability",
-       f"{high_risk_probability:.2f}%"
-    )
+st.metric(
+    "Estimated High-Risk Probability",
+    f"{high_risk_probability:.2f}%"
+)
 
 if prediction == 1:
     st.error("🔴 High Risk of Heart Disease")
