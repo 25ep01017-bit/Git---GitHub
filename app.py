@@ -90,7 +90,18 @@ if st.button("Predict"):
     
     prediction = model.predict(scaled_input)[0]
 
-    if prediction == 1:
-        st.error("High Risk of Heart Disease")
-    else:
-        st.success("Low Risk of Heart Disease")
+    probabilities = model.predict_proba(scaled_input)[0]
+    high_risk_index = list(model.classes_).index(1)
+    high_risk_probability = probabilities[high_risk_index] * 100
+
+    st.subheader("Prediction Result")
+
+    st.metric(
+       "Estimated High-Risk Probability",
+       f"{high_risk_probability:.2f}%"
+    )
+
+if prediction == 1:
+    st.error("🔴 High Risk of Heart Disease")
+else:
+    st.success("🟢 Low Risk of Heart Disease")
